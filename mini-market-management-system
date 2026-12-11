@@ -1,1 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ميني ماركت | Mini Market</title>
+<style>
+  *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Arial}
+  body{margin:0;min-height:100vh;background:#0f172a;color:#1e293b}
+  .hidden{display:none!important}
 
+  /* ===== الدخول ===== */
+  .login-bg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+    background: radial-gradient(800px 400px at 20% 10%, #0f766e 0%, transparent 60%),
+                radial-gradient(700px 400px at 90% 90%, #f59e0b 0%, transparent 55%),
+                linear-gradient(135deg,#020617,#0f172a 60%,#134e4a);}
+  .login-card{background:rgba(255,255,255,.97);width:100%;max-width:430px;padding:32px;border-radius:24px;box-shadow:0 25px 60px rgba(0,0,0,.45);text-align:center}
+  .logo{font-size:64px;margin:0}
+  .login-card h1{margin:5px 0;color:#0f766e}
+  .login-card p{color:#64748b;margin-bottom:20px}
+  input{width:100%;padding:13px;margin:7px 0;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;outline:none;font-size:15px}
+  input:focus{border-color:#0f766e;background:#fff}
+  .btn{width:100%;padding:13px;border:none;border-radius:12px;background:#0f766e;color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin-top:8px}
+  .btn:hover{opacity:.92}
+  .hint{font-size:13px;color:#94a3b8;margin-top:12px;line-height:1.7}
+
+  /* ===== عام ===== */
+  .topbar{padding:22px 28px;display:flex;justify-content:space-between;align-items:center;color:white}
+  .topbar h2{margin:0}
+  .topbar span{opacity:.85;font-size:14px}
+  .container{max-width:980px;margin:-10px auto 30px;padding:0 16px}
+  .card-box{background:#fff;border-radius:20px;padding:22px;box-shadow:0 15px 35px rgba(0,0,0,.18)}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .stat{border-radius:16px;padding:18px;text-align:center}
+  .stat b{font-size:22px;display:block;margin-top:6px}
+  table{width:100%;border-collapse:collapse;margin-top:14px;overflow:hidden;border-radius:12px}
+  th,td{padding:12px;text-align:center;border-bottom:1px solid #f1f5f9}
+  th{color:#fff;font-size:14px}
+  .small-btn{padding:8px 14px;border:none;border-radius:9px;color:#fff;cursor:pointer;font-weight:700;width:auto}
+  .logout{width:100%;padding:12px;border:none;border-radius:12px;background:#ef4444;color:#fff;font-weight:800;cursor:pointer;margin-top:18px}
+  .invoice{background:#fffbeb;border:1px dashed #d97706;border-radius:14px;padding:16px;margin-top:16px}
+  .badge{font-size:12px;padding:4px 8px;border-radius:20px;background:#fee2e2;color:#dc2626;font-weight:700}
+  .flex{display:flex;gap:10px}
+  @media(max-width:650px){.grid3{grid-template-columns:1fr}.flex{flex-direction:column}.topbar{flex-direction:column;gap:8px;text-align:center}}
+
+  /* ===== المدير ===== */
+  .admin-bg{background:linear-gradient(135deg,#064e3b,#0f766e 45%,#b45309)}
+  .admin-bg th{background:#064e3b}
+  .admin-bg .stat{color:#064e3b}
+  .admin-bg .stat:nth-child(1){background:#ecfdf5}
+  .admin-bg .stat:nth-child(2){background:#fef9c3}
+  .admin-bg .stat:nth-child(3){background:#fef3c7}
+  .admin-bg .btn{background:#064e3b}
+
+  /* ===== الكاشير ===== */
+  .cashier-bg{background:linear-gradient(135deg,#1e3a8a,#2563eb 50%,#f97316)}
+  .cashier-bg th{background:#1e3a8a}
+  .cashier-bg .btn{background:#ea580c}
+  .pos-head{background:#eff6ff;border:1px solid #dbeafe;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center}
+  .pos-head b{font-size:20px}
+</style>
+</head>
+<body>
+
+<!-- الدخول -->
+<div class="login-bg" id="loginBox">
+  <div class="login-card">
+    <p class="logo">🛒</p>
+    <h1>ميني ماركت</h1>
+    <p>نظام إدارة متكامل للمبيعات والمخزون</p>
+    <input id="user" placeholder="اسم المستخدم">
+    <input id="pass" type="password" placeholder="كلمة السر">
+    <button class="btn" onclick="login()">دخول للنظام</button>
+    <div class="hint">مدير: admin / 1234<br>كاشير: cashier / 1111</div>
+    <p id="loginMsg" style="color:#dc2626"></p>
+  </div>
+</div>
+
+<!-- المدير -->
+<div id="adminBox" class="hidden">
+  <div class="topbar admin-bg">
+    <div><h2>👨‍💼 لوحة المدير</h2><span>إدارة كاملة • منتجات • مبيعات • تقارير</span></div>
+    <div style="font-size:38px">📊</div>
+  </div>
+  <div class="container">
+    <div class="card-box">
+      <div class="grid3">
+        <div class="stat">💰 إجمالي المبيعات<b id="adminTotal">0 جنيه</b></div>
+        <div class="stat">📦 عدد المنتجات<b id="adminCount">0</b></div>
+        <div class="stat">⚠️ منتجات منخفضة<b id="adminLow">لا يوجد</b></div>
+      </div>
+
+      <h3 style="margin-top:22px">➕ إضافة منتج جديد</h3>
+      <div class="flex">
+        <input id="pName" placeholder="اسم المنتج">
+        <input id="pPrice" type="number" placeholder="السعر">
+        <input id="pQty" type="number" placeholder="الكمية">
+      </div>
+      <button class="btn" onclick="addProduct()">إضافة المنتج</button>
+
+      <h3 style="margin-top:22px">📦 قائمة المنتجات</h3>
+      <table><thead><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>إجراء</th></tr></thead><tbody id="adminTbody"></tbody></table>
+
+      <h3 style="margin-top:22px">📈 تقرير المبيعات</h3>
+      <div id="adminReport" style="background:#f8fafc;padding:14px;border-radius:12px"></div>
+      <div id="salesList" style="margin-top:10px;line-height:1.9"></div>
+      <button class="logout" onclick="logout()">خروج</button>
+    </div>
+  </div>
+</div>
+
+<!-- الكاشير -->
+<div id="cashierBox" class="hidden">
+  <div class="topbar cashier-bg">
+    <div><h2>🧑‍💼 نقطة البيع</h2><span>بيع سريع • فاتورة فورية</span></div>
+    <div style="font-size:38px">🧾</div>
+  </div>
+  <div class="container">
+    <div class="card-box">
+      <div class="pos-head">
+        <div><span style="color:#64748b">عمليات البيع اليوم</span><br><b id="cashierCount">0 عملية</b></div>
+        <button class="small-btn" style="background:#2563eb" onclick="renderCashier()">🔄 تحديث</button>
+      </div>
+
+      <table><thead><tr><th>المنتج</th><th>السعر</th><th>المتوفر</th><th>بيع</th></tr></thead><tbody id="cashierTbody"></tbody></table>
+
+      <div id="invoice" class="invoice hidden">
+        <h3 style="margin:0">🧾 فاتورة</h3>
+        <div id="invoiceDetails" style="margin:12px 0;line-height:1.9"></div>
+        <div class="flex">
+          <button class="small-btn" style="background:#2563eb" onclick="window.print()">طباعة</button>
+          <button class="small-btn" style="background:#64748b" onclick="document.getElementById('invoice').classList.add('hidden')">إغلاق</button>
+        </div>
+      </div>
+      <button class="logout" onclick="logout()">خروج</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function getData(){
+  let s = localStorage.getItem('mini_market_data_v3');
+  if(s) return JSON.parse(s);
+  return {
+    products:[
+      {name:"لبن", price:2500, qty:50},
+      {name:"خبز", price:1000, qty:100},
+      {name:"سكر", price:5000, qty:30},
+      {name:"زيت", price:8000, qty:8},
+    ],
+    totalSales:0, sales:[]
+  };
+}
+function saveData(d){ localStorage.setItem('mini_market_data_v3', JSON.stringify(d)); }
+function login(){
+  let u=document.getElementById('user').value.trim();
+  let p=document.getElementById('pass').value.trim();
+  if(u==="admin" && p==="1234"){
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('adminBox').classList.remove('hidden');
+    renderAdmin();
+  } else if(u==="cashier" && p==="1111"){
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('cashierBox').classList.remove('hidden');
+    renderCashier();
+  } else document.getElementById('loginMsg').innerText="بيانات الدخول غير صحيحة";
+}
+function renderAdmin(){
+  let db=getData();
+  let tb=document.getElementById('adminTbody'); tb.innerHTML="";
+  db.products.forEach((pr,i)=>{
+    let low = pr.qty<10 ? ` <span class="badge">منخفض</span>` : "";
+    tb.innerHTML+=`<tr><td><b>${pr.name}</b>${low}</td><td>${pr.price} ج</td><td>${pr.qty}</td><td><button class="small-btn" style="background:#ef4444" onclick="delProduct(${i})">حذف</button></td></tr>`;
+  });
+  document.getElementById('adminTotal').innerText=db.totalSales+" جنيه";
+  document.getElementById('adminCount').innerText=db.products.length;
+  let lowList=db.products.filter(p=>p.qty<10).map(p=>p.name).join(" ، ");
+  document.getElementById('adminLow').innerText=lowList||"لا يوجد";
+  document.getElementById('adminReport').innerHTML=`إجمالي المبيعات: <b>${db.totalSales} جنيه</b> &nbsp;|&nbsp; عدد العمليات: <b>${db.sales.length}</b>`;
+  document.getElementById('salesList').innerHTML=db.sales.map(s=>`• ${s.name} — كمية ${s.qty} — ${s.total} جنيه`).join("<br>")||"لا توجد مبيعات بعد";
+}
+function renderCashier(){
+  let db=getData();
+  let tb=document.getElementById('cashierTbody'); tb.innerHTML="";
+  db.products.forEach((pr,i)=>{
+    tb.innerHTML+=`<tr><td><b>${pr.name}</b></td><td>${pr.price} ج</td><td>${pr.qty}</td><td><button class="small-btn" style="background:#ea580c" onclick="sell(${i})">بيع</button></td></tr>`;
+  });
+  document.getElementById('cashierCount').innerText=db.sales.length+" عملية";
+}
+function addProduct(){
+  let n=document.getElementById('pName').value.trim();
+  let pr=parseInt(document.getElementById('pPrice').value);
+  let q=parseInt(document.getElementById('pQty').value);
+  if(!n||!pr||!q){alert("أكمل جميع الحقول");return;}
+  let db=getData(); db.products.push({name:n,price:pr,qty:q}); saveData(db);
+  document.getElementById('pName').value=""; document.getElementById('pPrice').value=""; document.getElementById('pQty').value="";
+  renderAdmin();
+}
+function delProduct(i){ let db=getData(); if(confirm("حذف "+db.products[i].name+" ؟")){ db.products.splice(i,1); saveData(db); renderAdmin(); } }
+function sell(i){
+  let db=getData();
+  let q=parseInt(prompt("الكمية من "+db.products[i].name));
+  if(!q) return;
+  if(db.products[i].qty<q){alert("الكمية غير كافية");return;}
+  db.products[i].qty-=q;
+  let total=db.products[i].price*q;
+  db.totalSales+=total;
+  db.sales.push({name:db.products[i].name,qty:q,total:total});
+  saveData(db);
+  document.getElementById('invoice').classList.remove('hidden');
+  document.getElementById('invoiceDetails').innerHTML=`المنتج: <b>${db.products[i].name}</b><br>الكمية: ${q}<br>السعر: ${db.products[i].price} جنيه<br><b>الإجمالي: ${total} جنيه</b><br>شكراً لزيارتكم`;
+  renderCashier();
+}
+function logout(){
+  document.getElementById('adminBox').classList.add('hidden');
+  document.getElementById('cashierBox').classList.add('hidden');
+  document.getElementById('loginBox').classList.remove('hidden');
+  document.getElementById('user').value=""; document.getElementById('pass').value="";
+}
+window.addEventListener('storage',function(e){
+  if(e.key==='mini_market_data_v3'){
+    if(!document.getElementById('cashierBox').classList.contains('hidden')) renderCashier();
+    if(!document.getElementById('adminBox').classList.contains('hidden')) renderAdmin();
+  }
+});
+</script>
+</body>
+</html>
