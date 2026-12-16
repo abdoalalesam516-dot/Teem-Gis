@@ -1,0 +1,14 @@
+name: Scan
+on: [push, workflow_dispatch]
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: php
+      - uses: github/codeql-action/analyze@v3
